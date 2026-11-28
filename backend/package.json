@@ -1,0 +1,33 @@
+{
+  "name": "blood-donation-backend",
+  "version": "1.0.0",
+  "description": "Backend GraphQL (Apollo Server v4 + WebSockets) pour la gestion des dons de sang et alertes d'urgence",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "keywords": [
+    "graphql",
+    "apollo-server",
+    "graphql-ws",
+    "blood-donation"
+  ],
+  "author": "Binôme 1",
+  "license": "ISC",
+  "dependencies": {
+    "@apollo/server": "^4.13.0",
+    "@graphql-tools/merge": "^10.0.10",
+    "@graphql-tools/schema": "^11.0.10",
+    "cors": "^2.8.6",
+    "express": "^4.21.2",
+    "graphql": "^16.15.0",
+    "graphql-subscriptions": "^3.1.0",
+    "graphql-ws": "^6.4.3",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
