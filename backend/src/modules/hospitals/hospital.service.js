@@ -1,62 +1,163 @@
 import { GraphQLError } from 'graphql';
-import { hospitals } from '../../shared/seedData.js';
+import { db } from '../../shared/db.js';
+import { BLOOD_GROUPS } from '../../shared/seedData.js';
 
-const formatStock = (hospital, stock) => ({
-  bloodGroup: stock.bloodGroup,
-  unitsAvailable: stock.unitsAvailable,
-  criticalThreshold: stock.criticalThreshold,
-  isCritical: stock.unitsAvailable <= stock.criticalThreshold,
-  hospitalId: hospital.id,
-  hospitalName: hospital.name,
+const BLOOD_GROUP_ORDER = new Map(
+  BLOOD_GROUPS.map((bg, index) => [bg, index])
+);
+
+const sortStocks = (stocks) =>
+  stocks.sort(
+    (a, b) =>
+      (BLOOD_GROUP_ORDER.get(a.bloodGroup) ?? 99) -
+      (BLOOD_GROUP_ORDER.get(b.bloodGroup) ?? 99)
+  );
+
+const mapStockRow = (row) => ({
+  bloodGroup: row.blood_group,
+  unitsAvailable: row.units_available,
+  criticalThreshold: row.critical_threshold,
+  isCritical: row.units_available <= row.critical_threshold,
+  hospitalId: row.hospital_id,
+  hospitalName: row.hospital_name,
 });
 
-const formatHospital = (hospital) => ({
-  ...hospital,
-  stocks: hospital.stocks.map((stock) => formatStock(hospital, stock)),
+const mapHospitalRow = (row, stockRows) => ({
+  id: row.id,
+  name: row.name,
+  city: row.city,
+  address: row.address,
+  coordinates: {
+    lat: row.lat,
+    lng: row.lng,
+  },
+  stocks: sortStocks(stockRows.map(mapStockRow)),
 });
+
+const selectAllHospitalsStmt = db.prepare(`
+  SELECT id, name, city, address, lat, lng
+  FROM hospitals
+  ORDER BY rowid ASC
+`);
+
+const selectHospitalsByCityStmt = db.prepare(`
+  SELECT id, name, city, address, lat, lng
+  FROM hospitals
+  WHERE LOWER(city) = LOWER(?)
+  ORDER BY rowid ASC
+`);
+
+const selectHospitalByIdStmt = db.prepare(`
+  SELECT id, name, city, address, lat, lng
+  FROM hospitals
+  WHERE id = ?
+`);
+
+const selectAllStocksStmt = db.prepare(`
+  SELECT
+    bs.hospital_id,
+    h.name AS hospital_name,
+    bs.blood_group,
+    bs.units_available,
+    bs.critical_threshold
+  FROM blood_stocks bs
+  INNER JOIN hospitals h ON h.id = bs.hospital_id
+`);
+
+const selectStocksByHospitalStmt = db.prepare(`
+  SELECT
+    bs.hospital_id,
+    h.name AS hospital_name,
+    bs.blood_group,
+    bs.units_available,
+    bs.critical_threshold
+  FROM blood_stocks bs
+  INNER JOIN hospitals h ON h.id = bs.hospital_id
+  WHERE bs.hospital_id = ?
+`);
+
+const selectCriticalStocksStmt = db.prepare(`
+  SELECT
+    bs.hospital_id,
+    h.name AS hospital_name,
+    bs.blood_group,
+    bs.units_available,
+    bs.critical_threshold
+  FROM blood_stocks bs
+  INNER JOIN hospitals h ON h.id = bs.hospital_id
+  WHERE bs.units_available <= bs.critical_threshold
+  ORDER BY h.rowid ASC
+`);
+
+const selectSingleStockStmt = db.prepare(`
+  SELECT
+    bs.hospital_id,
+    h.name AS hospital_name,
+    bs.blood_group,
+    bs.units_available,
+    bs.critical_threshold
+  FROM blood_stocks bs
+  INNER JOIN hospitals h ON h.id = bs.hospital_id
+  WHERE bs.hospital_id = ? AND bs.blood_group = ?
+`);
+
+const updateStockUnitsStmt = db.prepare(`
+  UPDATE blood_stocks
+  SET units_available = ?
+  WHERE hospital_id = ? AND blood_group = ?
+`);
 
 /**
- * Retourne la liste des hôpitaux, filtrée optionnellement par ville.
+ * Retourne la liste des hôpitaux depuis SQLite, filtrée optionnellement par ville.
  */
 export function getHospitals(city) {
-  const normalizedCity = city?.trim().toLowerCase();
+  const normalizedCity = city?.trim();
+  const hospitalRows = normalizedCity
+    ? selectHospitalsByCityStmt.all(normalizedCity)
+    : selectAllHospitalsStmt.all();
 
-  const filtered = normalizedCity
-    ? hospitals.filter((h) => h.city.toLowerCase() === normalizedCity)
-    : hospitals;
+  if (hospitalRows.length === 0) {
+    return [];
+  }
 
-  return filtered.map(formatHospital);
+  const allStockRows = selectAllStocksStmt.all();
+  const stocksByHospital = new Map();
+
+  for (const row of allStockRows) {
+    if (!stocksByHospital.has(row.hospital_id)) {
+      stocksByHospital.set(row.hospital_id, []);
+    }
+    stocksByHospital.get(row.hospital_id).push(row);
+  }
+
+  return hospitalRows.map((h) =>
+    mapHospitalRow(h, stocksByHospital.get(h.id) || [])
+  );
 }
 
 /**
- * [CONTRAT BINÔME 2] Récupère un hôpital par son identifiant.
+ * [CONTRAT BINÔME 2] Récupère un hôpital par son identifiant depuis SQLite.
  * @param {string} id
  * @returns {object|null}
  */
 export function getHospitalById(id) {
-  const hospital = hospitals.find((h) => h.id === id);
-  return hospital ? formatHospital(hospital) : null;
+  const hospitalRow = selectHospitalByIdStmt.get(id);
+  if (!hospitalRow) return null;
+
+  const stockRows = selectStocksByHospitalStmt.all(id);
+  return mapHospitalRow(hospitalRow, stockRows);
 }
 
 /**
- * Retourne tous les stocks dont le niveau est inférieur ou égal au seuil critique.
+ * Retourne tous les stocks critiques depuis SQLite (units_available <= critical_threshold).
  */
 export function getCriticalStocks() {
-  const critical = [];
-
-  for (const hospital of hospitals) {
-    for (const stock of hospital.stocks) {
-      if (stock.unitsAvailable <= stock.criticalThreshold) {
-        critical.push(formatStock(hospital, stock));
-      }
-    }
-  }
-
-  return critical;
+  const rows = selectCriticalStocksStmt.all();
+  return rows.map(mapStockRow);
 }
 
 /**
- * Met à jour le stock d'un groupe sanguin pour un hôpital donné.
+ * Met à jour de façon persistante le stock d'un groupe sanguin dans SQLite.
  * Lève une GraphQLError si le nouveau stock devait être inférieur à 0.
  */
 export function updateBloodStock(hospitalId, bloodGroup, delta) {
@@ -67,36 +168,38 @@ export function updateBloodStock(hospitalId, bloodGroup, delta) {
     );
   }
 
-  const hospital = hospitals.find((h) => h.id === hospitalId);
-  if (!hospital) {
+  const hospitalRow = selectHospitalByIdStmt.get(hospitalId);
+  if (!hospitalRow) {
     throw new GraphQLError(
       `Hôpital introuvable pour l'identifiant "${hospitalId}".`,
       { extensions: { code: 'NOT_FOUND' } }
     );
   }
 
-  const stock = hospital.stocks.find((s) => s.bloodGroup === bloodGroup);
-  if (!stock) {
+  const stockRow = selectSingleStockStmt.get(hospitalId, bloodGroup);
+  if (!stockRow) {
     throw new GraphQLError(
-      `Groupe sanguin "${bloodGroup}" introuvable pour l'hôpital "${hospital.name}".`,
+      `Groupe sanguin "${bloodGroup}" introuvable pour l'hôpital "${hospitalRow.name}".`,
       { extensions: { code: 'BAD_USER_INPUT' } }
     );
   }
 
-  const nextUnits = stock.unitsAvailable + delta;
+  const nextUnits = stockRow.units_available + delta;
   if (nextUnits < 0) {
     throw new GraphQLError(
-      `Opération impossible : le stock de ${bloodGroup} à ${hospital.name} ne peut pas devenir négatif (stock actuel : ${stock.unitsAvailable}, retrait demandé : ${Math.abs(delta)}).`,
+      `Opération impossible : le stock de ${bloodGroup} à ${hospitalRow.name} ne peut pas devenir négatif (stock actuel : ${stockRow.units_available}, retrait demandé : ${Math.abs(delta)}).`,
       { extensions: { code: 'BAD_USER_INPUT' } }
     );
   }
 
-  stock.unitsAvailable = nextUnits;
-  return formatStock(hospital, stock);
+  updateStockUnitsStmt.run(nextUnits, hospitalId, bloodGroup);
+
+  const updatedRow = selectSingleStockStmt.get(hospitalId, bloodGroup);
+  return mapStockRow(updatedRow);
 }
 
 /**
- * [CONTRAT BINÔME 2] Incrémente le stock d'un groupe sanguin suite à un don validé.
+ * [CONTRAT BINÔME 2] Incrémente le stock d'un groupe sanguin dans SQLite suite à un don validé.
  * @param {string} hospitalId
  * @param {string} bloodGroup
  * @param {number} units

@@ -10,6 +10,7 @@ import { useServer } from 'graphql-ws/use/ws';
 
 import { schema } from './schema.js';
 import { pubsub } from './shared/pubsub.js';
+import { DB_PATH } from './shared/db.js';
 
 const PORT = process.env.PORT || 4000;
 
@@ -67,6 +68,7 @@ async function startServer() {
   httpServer.listen(PORT, () => {
     console.log(`🚀 Serveur HTTP & Apollo Sandbox prêt sur : http://localhost:${PORT}/graphql`);
     console.log(`🔌 Serveur WebSocket (graphql-ws) prêt sur   : ws://localhost:${PORT}/graphql`);
+    console.log(`🗄️  Base SQLite active : ${DB_PATH}`);
   });
 }
 
