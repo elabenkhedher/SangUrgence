@@ -51,6 +51,19 @@ db.exec(`
     last_donation_date TEXT,
     is_available INTEGER NOT NULL DEFAULT 1
   );
+
+  CREATE TABLE IF NOT EXISTS alerts (
+    id TEXT PRIMARY KEY,
+    hospital_id TEXT NOT NULL,
+    blood_group TEXT NOT NULL,
+    units_needed INTEGER NOT NULL CHECK (units_needed > 0),
+    urgency TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'OPEN',
+    message TEXT,
+    max_distance_km REAL NOT NULL DEFAULT 25,
+    created_at TEXT NOT NULL,
+    FOREIGN KEY (hospital_id) REFERENCES hospitals(id) ON DELETE CASCADE
+  );
 `);
 
 function seedDatabaseIfEmpty() {
