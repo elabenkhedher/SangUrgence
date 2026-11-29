@@ -1,14 +1,7 @@
 import { useState } from 'react';
-import { HeartPulse, Hospital, Users, Clock, ShieldCheck } from 'lucide-react';
+import { HeartPulse, Hospital, Users } from 'lucide-react';
 import { HospitalDashboard } from './pages/HospitalDashboard.jsx';
-
-// ============================================================================
-// [ZONE DE FUSION BINÔME 2]
-// Lorsque Binôme 2 aura créé src/pages/DonorPortal.jsx, décommenter l'import
-// ci-dessous et remplacer le bloc placeholder dans le rendu par <DonorPortal /> :
-//
-// import { DonorPortal } from './pages/DonorPortal.jsx';
-// ============================================================================
+import { DonorPortal } from './pages/DonorPortal.jsx';
 
 export default function App() {
   const [activeView, setActiveView] = useState('hospital');
@@ -80,39 +73,7 @@ export default function App() {
         {activeView === 'hospital' ? (
           <HospitalDashboard />
         ) : (
-          <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-[#E2E8F0] bg-white p-8 text-center shadow-xs">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/60">
-              <Clock className="h-7 w-7" />
-            </div>
-            <h2 className="mt-4 text-xl font-extrabold text-slate-900">
-              Vue Donneur — En attente de fusion (Binôme 2)
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Cet espace est réservé au portail temps réel{' '}
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-800">
-                src/pages/DonorPortal.jsx
-              </code>
-              . La connexion WebSocket (
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">
-                ws://localhost:4000/graphql
-              </code>
-              ) et les donneurs initiaux répartis sur les grandes villes sont prêts.
-            </p>
-            <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-left text-xs text-slate-600 space-y-2">
-              <div className="flex items-center gap-2 font-bold text-slate-800">
-                <ShieldCheck className="h-4 w-4 text-[#10B981]" />
-                <span>Fonctionnalités prévues à la fusion :</span>
-              </div>
-              <ul className="list-disc pl-5 space-y-1">
-                <li>Inscription et contrôle d&apos;éligibilité (&gt; 56 jours depuis le dernier don).</li>
-                <li>Réception instantanée des alertes urgentes via GraphQL Subscriptions.</li>
-                <li>
-                  Promesse de don (<code className="rounded bg-slate-200/70 px-1">pledgeDonation</code>)
-                  incrémentant automatiquement le stock de l&apos;hôpital.
-                </li>
-              </ul>
-            </div>
-          </div>
+          <DonorPortal />
         )}
       </main>
     </div>
