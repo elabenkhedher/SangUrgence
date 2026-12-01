@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { HeartPulse, Hospital, Users } from 'lucide-react';
 import { HospitalDashboard } from './pages/HospitalDashboard.jsx';
 import { DonorPortal } from './pages/DonorPortal.jsx';
+import { unlockAlertAudio } from './components/donor/alertSound.js';
 
 export default function App() {
   const [activeView, setActiveView] = useState('hospital');
@@ -34,7 +35,7 @@ export default function App() {
             </div>
           </div>
 
-          {/* Switch élégant entre Vue Hôpital et Vue Donneur */}
+          {/* Switch entre Espace Hôpital et Espace Donneur */}
           <nav
             aria-label="Navigation principale"
             className="inline-flex rounded-xl border border-[#E2E8F0] bg-slate-100/90 p-1 shadow-2xs"
@@ -49,12 +50,15 @@ export default function App() {
               }`}
             >
               <Hospital className="h-4 w-4" />
-              <span>Vue Hôpital (Binôme 1)</span>
+              <span>Espace Hôpital</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveView('donor')}
+              onClick={() => {
+                unlockAlertAudio();
+                setActiveView('donor');
+              }}
               className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-bold transition-all sm:text-sm ${
                 activeView === 'donor'
                   ? 'bg-white text-[#E11D48] shadow-xs ring-1 ring-slate-200/70'
@@ -62,7 +66,7 @@ export default function App() {
               }`}
             >
               <Users className="h-4 w-4" />
-              <span>Vue Donneur (Binôme 2)</span>
+              <span>Espace Donneur</span>
             </button>
           </nav>
         </div>

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useSubscription } from '@apollo/client/react';
 import {
   Siren,
@@ -12,6 +12,8 @@ import {
   Loader2,
   AlertCircle,
   Droplet,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   BLOOD_GROUP_OPTIONS,
@@ -25,6 +27,13 @@ import {
   formatDateTimeFr,
   normalizeSearchText,
 } from './donorQueries.js';
+import {
+  getAudioContextState,
+  playAlertSound,
+  unlockAlertAudio,
+} from './alertSound.js';
+
+const FLASH_DURATION_MS = 7000;
 
 const URGENCY_STYLES = {
   CRITICAL: {
@@ -60,8 +69,95 @@ export function LiveAlertsFeed({
   const [subCity, setSubCity] = useState('');
   const [realtimeBuffer, setRealtimeBuffer] = useState([]);
   const [realtimeIds, setRealtimeIds] = useState(() => new Set());
+  const [flashingIds, setFlashingIds] = useState(() => new Set());
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [audioState, setAudioState] = useState(() => getAudioContextState());
   const [updatingAlertId, setUpdatingAlertId] = useState(null);
   const [statusError, setStatusError] = useState(null);
+
+  const soundEnabledRef = useRef(soundEnabled);
+  const flashTimersRef = useRef(new Map());
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  // Débloquer l'AudioContext dès la première interaction utilisateur dans l'onglet
+  useEffect(() => {
+    if (audioState === 'running' || audioState === 'unsupported') return;
+
+    const handleFirstGesture = async () => {
+      const nextState = await unlockAlertAudio();
+      setAudioState(nextState);
+    };
+
+    window.addEventListener('pointerdown', handleFirstGesture, { once: true });
+    window.addEventListener('keydown', handleFirstGesture, { once: true });
+
+    return () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
+  }, [audioState]);
+
+  // Nettoyage des minuteurs de clignotement au démontage
+  useEffect(() => {
+    const timers = flashTimersRef.current;
+    return () => {
+      for (const timerId of timers.values()) {
+        clearTimeout(timerId);
+      }
+      timers.clear();
+    };
+  }, []);
+
+  const triggerAlertFlash = (alertId) => {
+    const existingTimer = flashTimersRef.current.get(alertId);
+    if (existingTimer) {
+      clearTimeout(existingTimer);
+    }
+
+    setFlashingIds((prev) => {
+      const next = new Set(prev);
+      next.add(alertId);
+      return next;
+    });
+
+    const timerId = setTimeout(() => {
+      flashTimersRef.current.delete(alertId);
+      setFlashingIds((prev) => {
+        if (!prev.has(alertId)) return prev;
+        const next = new Set(prev);
+        next.delete(alertId);
+        return next;
+      });
+    }, FLASH_DURATION_MS);
+
+    flashTimersRef.current.set(alertId, timerId);
+  };
+
+  const handleToggleSound = async () => {
+    if (!soundEnabled) {
+      setSoundEnabled(true);
+      const nextState = await unlockAlertAudio();
+      setAudioState(nextState);
+      if (nextState === 'running') {
+        await playAlertSound('URGENT');
+      }
+      return;
+    }
+
+    if (audioState === 'suspended') {
+      const nextState = await unlockAlertAudio();
+      setAudioState(nextState);
+      if (nextState === 'running') {
+        await playAlertSound('URGENT');
+      }
+      return;
+    }
+
+    setSoundEnabled(false);
+  };
 
   const {
     data: alertsData,
@@ -94,6 +190,16 @@ export function LiveAlertsFeed({
           return next;
         });
 
+        triggerAlertFlash(incoming.id);
+
+        if (soundEnabledRef.current) {
+          playAlertSound(incoming.urgency).then((result) => {
+            if (result?.state) {
+              setAudioState(result.state);
+            }
+          });
+        }
+
         setRealtimeBuffer((prev) => [
           incoming,
           ...prev.filter((item) => item.id !== incoming.id),
@@ -112,6 +218,17 @@ export function LiveAlertsFeed({
     try {
       await updateAlertStatus({
         variables: { alertId, status: nextStatus },
+      });
+      const existingTimer = flashTimersRef.current.get(alertId);
+      if (existingTimer) {
+        clearTimeout(existingTimer);
+        flashTimersRef.current.delete(alertId);
+      }
+      setFlashingIds((prev) => {
+        if (!prev.has(alertId)) return prev;
+        const next = new Set(prev);
+        next.delete(alertId);
+        return next;
       });
       setRealtimeBuffer((prev) =>
         prev.map((a) => (a.id === alertId ? { ...a, status: nextStatus } : a))
@@ -200,16 +317,52 @@ export function LiveAlertsFeed({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => refetchAlerts()}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-        >
-          <RefreshCw
-            className={`h-3.5 w-3.5 ${alertsLoading ? 'animate-spin' : ''}`}
-          />
-          <span>Actualiser</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {audioState !== 'unsupported' && (
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              title={
+                !soundEnabled
+                  ? 'Activer le son des alertes'
+                  : audioState === 'suspended'
+                  ? 'Cliquez pour autoriser le son des alertes dans le navigateur'
+                  : 'Couper le son des alertes'
+              }
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                !soundEnabled
+                  ? 'border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  : audioState === 'suspended'
+                  ? 'animate-pulse border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+              }`}
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {!soundEnabled
+                  ? 'Son coupé'
+                  : audioState === 'suspended'
+                  ? 'Activer le son'
+                  : 'Son actif'}
+              </span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => refetchAlerts()}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${alertsLoading ? 'animate-spin' : ''}`}
+            />
+            <span>Actualiser</span>
+          </button>
+        </div>
       </div>
 
       {/* Filtres Subscription & Statut */}
@@ -309,8 +462,8 @@ export function LiveAlertsFeed({
               Aucune alerte {statusFilter ? `(${statusFilter})` : ''} pour ces critères
             </p>
             <p className="mt-1 text-xs text-slate-500">
-              Déclenchez une alerte depuis la <strong>Vue Hôpital</strong> (dans un
-              autre onglet ou en basculant d&apos;onglet) : elle apparaîtra ici
+              Déclenchez une alerte depuis l&apos;<strong>Espace Hôpital</strong> (dans un
+              autre onglet ou en basculant d&apos;espace) : elle apparaîtra ici
               instantanément.
             </p>
           </div>
@@ -320,16 +473,25 @@ export function LiveAlertsFeed({
               const urgencyStyle =
                 URGENCY_STYLES[alert.urgency] || URGENCY_STYLES.URGENT;
               const isLive = realtimeIds.has(alert.id);
+              const isFlashing = flashingIds.has(alert.id);
               const isUpdating = updatingAlertId === alert.id;
 
               return (
                 <article
                   key={alert.id}
-                  className={`rounded-2xl border p-4 transition ${urgencyStyle.card}`}
+                  className={`rounded-2xl border p-4 transition-all duration-500 ${
+                    isFlashing
+                      ? 'animate-alert-beacon border-2 border-[#E11D48] bg-rose-50'
+                      : urgencyStyle.card
+                  }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E11D48] text-sm font-extrabold text-white shadow-2xs">
+                      <div
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E11D48] text-sm font-extrabold text-white shadow-2xs ${
+                          isFlashing ? 'ring-4 ring-rose-300/80 animate-pulse' : ''
+                        }`}
+                      >
                         {formatBloodGroup(alert.bloodGroup)}
                       </div>
 
@@ -351,7 +513,16 @@ export function LiveAlertsFeed({
                             {alert.status}
                           </span>
                           {isLive && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-white ${
+                                isFlashing
+                                  ? 'bg-[#E11D48] animate-pulse shadow-sm shadow-rose-500/40'
+                                  : 'bg-emerald-600'
+                              }`}
+                            >
+                              {isFlashing && (
+                                <span className="h-1.5 w-1.5 rounded-full bg-white animate-ping" />
+                              )}
                               Nouveau • Temps réel
                             </span>
                           )}

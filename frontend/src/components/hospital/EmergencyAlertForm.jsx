@@ -78,10 +78,10 @@ export function EmergencyAlertForm({ hospital, preselectedBloodGroup }) {
       if (isModuleMissing) {
         setStatusNotice({
           type: 'pending_module',
-          title: 'Module Alerts (Binôme 2) non encore branché',
-          message: `La requête pour ${hospital.name} (${formatBloodGroup(
+          title: 'Service d’alertes temporairement indisponible',
+          message: `La demande d’alerte pour ${hospital.name} (${formatBloodGroup(
             bloodGroup
-          )}, ${parsedUnits} poches, niveau ${urgency}) est prête côté frontend. Dès l'ajout de "createBloodAlert" par Binôme 2, l'alerte sera diffusée en temps réel via WebSocket.`,
+          )}, ${parsedUnits} poches, niveau ${urgency}) n’a pas pu être diffusée. Vérifiez que le service GraphQL d’alertes est actif.`,
         });
       } else {
         setStatusNotice({
@@ -104,11 +104,10 @@ export function EmergencyAlertForm({ hospital, preselectedBloodGroup }) {
             Déclencher une Alerte d&apos;Urgence
           </h3>
           <p className="text-xs text-slate-500">
-            Appelle{' '}
+            Diffusion temps réel via{' '}
             <code className="rounded bg-rose-50 px-1 py-0.5 text-[11px] font-semibold text-[#E11D48]">
               createBloodAlert
-            </code>{' '}
-            (Binôme 2)
+            </code>
           </p>
         </div>
       </div>
