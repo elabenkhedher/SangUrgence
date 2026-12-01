@@ -14,6 +14,7 @@ import {
   Droplet,
   Volume2,
   VolumeX,
+  BellRing,
 } from 'lucide-react';
 import {
   BLOOD_GROUP_OPTIONS,
@@ -137,26 +138,43 @@ export function LiveAlertsFeed({
   };
 
   const handleToggleSound = async () => {
-    if (!soundEnabled) {
-      setSoundEnabled(true);
+    try {
+      if (!soundEnabled) {
+        setSoundEnabled(true);
+        const nextState = await unlockAlertAudio();
+        setAudioState(nextState);
+        if (nextState === 'running') {
+          await playAlertSound('NORMAL');
+        }
+        return;
+      }
+
+      if (audioState === 'suspended') {
+        const nextState = await unlockAlertAudio();
+        setAudioState(nextState);
+        if (nextState === 'running') {
+          await playAlertSound('NORMAL');
+        }
+        return;
+      }
+
+      setSoundEnabled(false);
+    } catch {
+      // Protéger contre les restrictions audio du navigateur
+    }
+  };
+
+  const handleTestSound = async () => {
+    try {
       const nextState = await unlockAlertAudio();
       setAudioState(nextState);
-      if (nextState === 'running') {
-        await playAlertSound('URGENT');
+      const result = await playAlertSound('CRITICAL');
+      if (result?.state) {
+        setAudioState(result.state);
       }
-      return;
+    } catch {
+      // Protéger contre les restrictions audio du navigateur
     }
-
-    if (audioState === 'suspended') {
-      const nextState = await unlockAlertAudio();
-      setAudioState(nextState);
-      if (nextState === 'running') {
-        await playAlertSound('URGENT');
-      }
-      return;
-    }
-
-    setSoundEnabled(false);
   };
 
   const {
@@ -193,11 +211,17 @@ export function LiveAlertsFeed({
         triggerAlertFlash(incoming.id);
 
         if (soundEnabledRef.current) {
-          playAlertSound(incoming.urgency).then((result) => {
-            if (result?.state) {
-              setAudioState(result.state);
-            }
-          });
+          try {
+            playAlertSound(incoming.urgency)
+              .then((result) => {
+                if (result?.state) {
+                  setAudioState(result.state);
+                }
+              })
+              .catch(() => {});
+          } catch {
+            // Ignorer si l'autoplay audio est bloqué par le navigateur
+          }
         }
 
         setRealtimeBuffer((prev) => [
@@ -319,37 +343,49 @@ export function LiveAlertsFeed({
 
         <div className="flex flex-wrap items-center gap-2">
           {audioState !== 'unsupported' && (
-            <button
-              type="button"
-              onClick={handleToggleSound}
-              title={
-                !soundEnabled
-                  ? 'Activer le son des alertes'
-                  : audioState === 'suspended'
-                  ? 'Cliquez pour autoriser le son des alertes dans le navigateur'
-                  : 'Couper le son des alertes'
-              }
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
-                !soundEnabled
-                  ? 'border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200'
-                  : audioState === 'suspended'
-                  ? 'animate-pulse border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
-                  : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-              }`}
-            >
-              {soundEnabled ? (
-                <Volume2 className="h-3.5 w-3.5" />
-              ) : (
-                <VolumeX className="h-3.5 w-3.5" />
-              )}
-              <span>
-                {!soundEnabled
-                  ? 'Son coupé'
-                  : audioState === 'suspended'
-                  ? 'Activer le son'
-                  : 'Son actif'}
-              </span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleToggleSound}
+                title={
+                  !soundEnabled
+                    ? 'Activer le son des alertes'
+                    : audioState === 'suspended'
+                    ? 'Cliquez pour autoriser le son des alertes dans le navigateur'
+                    : 'Couper le son des alertes'
+                }
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                  !soundEnabled
+                    ? 'border-slate-200 bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    : audioState === 'suspended'
+                    ? 'animate-pulse border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                    : 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                }`}
+              >
+                {soundEnabled ? (
+                  <Volume2 className="h-3.5 w-3.5" />
+                ) : (
+                  <VolumeX className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {!soundEnabled
+                    ? 'Son coupé'
+                    : audioState === 'suspended'
+                    ? 'Activer le son'
+                    : 'Son actif'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleTestSound}
+                title="Tester la sirène d'alerte critique (débloque l'audio du navigateur)"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-[#E11D48] transition hover:bg-rose-100 active:scale-[0.98]"
+              >
+                <BellRing className="h-3.5 w-3.5" />
+                <span>Tester le son</span>
+              </button>
+            </>
           )}
 
           <button
