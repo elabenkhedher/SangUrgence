@@ -3,8 +3,20 @@ import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { createClient } from 'graphql-ws';
 
-const HTTP_URL = 'http://localhost:4000/graphql';
-const WS_URL = 'ws://localhost:4000/graphql';
+const GRAPHQL_HOST =
+  import.meta.env.VITE_API_HOST ||
+  (typeof window !== 'undefined' && window.location.hostname) ||
+  'localhost';
+const GRAPHQL_PORT = import.meta.env.VITE_API_PORT || '4000';
+const isHttps =
+  typeof window !== 'undefined' && window.location.protocol === 'https:';
+
+const HTTP_URL =
+  import.meta.env.VITE_GRAPHQL_HTTP_URL ||
+  `${isHttps ? 'https' : 'http'}://${GRAPHQL_HOST}:${GRAPHQL_PORT}/graphql`;
+const WS_URL =
+  import.meta.env.VITE_GRAPHQL_WS_URL ||
+  `${isHttps ? 'wss' : 'ws'}://${GRAPHQL_HOST}:${GRAPHQL_PORT}/graphql`;
 
 const httpLink = new HttpLink({
   uri: HTTP_URL,
