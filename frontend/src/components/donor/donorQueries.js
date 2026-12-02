@@ -1,3 +1,8 @@
+/**
+ * @file donorQueries.js
+ * Centralise les fragments, queries, mutations et subscription GraphQL de l'Espace Donneur,
+ * ainsi que les fonctions utilitaires de formatage de dates et de recherche.
+ */
 import { gql } from '@apollo/client';
 
 export const DONOR_FIELDS = gql`

@@ -1,3 +1,8 @@
+/**
+ * @file alertSound.js
+ * Synthétiseur sonore basé sur l'API Web Audio (AudioContext) sans fichier externe :
+ * génère une sirène d'ambulance deux tons pour les urgences et gère le déblocage autoplay.
+ */
 let sharedAudioContext = null;
 let stopCurrentSound = null;
 

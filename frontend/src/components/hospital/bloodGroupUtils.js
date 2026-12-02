@@ -1,3 +1,8 @@
+/**
+ * @file bloodGroupUtils.js
+ * Utilitaires partagés côté Espace Hôpital : libellés des groupes sanguins, régions tunisiennes,
+ * matrice de compatibilité transfusionnelle, distance Haversine et extraction d'erreurs GraphQL.
+ */
 export const BLOOD_GROUP_LABELS = {
   A_POS: 'A+',
   A_NEG: 'A-',

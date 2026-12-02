@@ -1,3 +1,9 @@
+/**
+ * @file seedData.js
+ * Jeu de données initiales de la plateforme : 28 hôpitaux répartis sur les 24 gouvernorats
+ * tunisiens (avec stocks par groupe sanguin) et 7 donneurs de test (éligibles et non éligibles).
+ */
+// Utilitaire retournant une date ISO située "days" jours dans le passé
 const daysAgoIso = (days) => {
   const date = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
   return date.toISOString();

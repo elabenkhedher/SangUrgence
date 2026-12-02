@@ -1,3 +1,8 @@
+/**
+ * @file hospital.service.js
+ * Logique métier du module Hôpitaux : lecture des hôpitaux et stocks critiques dans SQLite,
+ * mise à jour sécurisée des stocks (jamais négatif) et contrat partagé getHospitalById / incrementStock.
+ */
 import { GraphQLError } from 'graphql';
 import { db } from '../../shared/db.js';
 import { BLOOD_GROUPS } from '../../shared/seedData.js';

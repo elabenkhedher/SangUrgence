@@ -1,3 +1,8 @@
+/**
+ * @file alert.service.js
+ * Logique métier du module Alertes : création d'alertes en SQLite, recherche des donneurs
+ * compatibles à proximité via donor.service.js et publication des événements sur PubSub.
+ */
 import crypto from 'node:crypto';
 import { GraphQLError } from 'graphql';
 import { db } from '../../shared/db.js';
@@ -139,6 +144,7 @@ export async function createBloodAlert(input, pubsub = defaultPubsub) {
     );
   }
 
+  // Recherche des donneurs éligibles et disponibles dans le rayon autour de l'hôpital
   const matchingDonors = findMatchingEligibleDonors(
     bloodGroup,
     hospital.coordinates,
@@ -149,6 +155,7 @@ export async function createBloodAlert(input, pubsub = defaultPubsub) {
   const status = 'OPEN';
   const createdAt = new Date().toISOString();
 
+  // Persistance de l'alerte dans SQLite avant diffusion
   insertAlertStmt.run(
     id,
     hospital.id,
@@ -175,6 +182,7 @@ export async function createBloodAlert(input, pubsub = defaultPubsub) {
     matchingDonors,
   };
 
+  // Diffusion immédiate de l'alerte à tous les abonnés WebSocket via PubSub
   await (pubsub || defaultPubsub).publish(BLOOD_ALERT_CREATED, {
     bloodAlertCreated: alert,
   });

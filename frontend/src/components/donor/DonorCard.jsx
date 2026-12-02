@@ -1,3 +1,8 @@
+/**
+ * @file DonorCard.jsx
+ * Affiche la fiche d'un donneur avec son groupe sanguin, son statut d'éligibilité (56 jours),
+ * la raison détaillée, un bouton de disponibilité et un accès rapide à l'enregistrement d'un don.
+ */
 import {
   Phone,
   Mail,

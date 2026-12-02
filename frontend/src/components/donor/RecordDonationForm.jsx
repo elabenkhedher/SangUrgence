@@ -1,3 +1,8 @@
+/**
+ * @file RecordDonationForm.jsx
+ * Formulaire permettant de valider un don (mutation recordDonation) : met à jour la date
+ * du dernier don, crédite le stock de l'hôpital et invalide le cache Apollo hospitalier.
+ */
 import { useEffect, useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import {

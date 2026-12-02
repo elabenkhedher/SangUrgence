@@ -1,3 +1,8 @@
+/**
+ * @file HospitalInsightsPanel.jsx
+ * Panneau d'aide à la décision : Top 3 des hôpitaux proches en surplus (distance Haversine)
+ * et fiche interactive de compatibilité sanguine selon le protocole CNTS.
+ */
 import { useEffect, useMemo, useState } from 'react';
 import {
   Navigation,

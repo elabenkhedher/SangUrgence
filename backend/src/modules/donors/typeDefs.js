@@ -1,4 +1,10 @@
+/**
+ * @file donors/typeDefs.js
+ * Définit le schéma GraphQL du module Donneurs : type Donor (avec éligibilité et distance),
+ * input RegisterDonorInput, queries de recherche et mutations d'inscription/disponibilité/don.
+ */
 export const donorTypeDefs = `#graphql
+  # Représente un donneur avec son statut d'éligibilité (56 jours) et sa distance optionnelle
   type Donor {
     id: ID!
     fullName: String!
@@ -14,6 +20,7 @@ export const donorTypeDefs = `#graphql
     distanceKm: Float
   }
 
+  # Données nécessaires à l'inscription d'un nouveau donneur
   input RegisterDonorInput {
     fullName: String!
     bloodGroup: BloodGroup!

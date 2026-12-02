@@ -1,3 +1,8 @@
+/**
+ * @file db.js
+ * Gère la connexion SQLite (module natif node:sqlite), crée le schéma des tables
+ * (hospitals, blood_stocks, donors, alerts) et initialise les données de démo si la base est vide.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,10 +18,12 @@ const __dirname = path.dirname(__filename);
 const DATA_DIR = path.resolve(__dirname, '../../data');
 export const DB_PATH = path.join(DATA_DIR, 'blood_donation.db');
 
+// Création automatique du dossier data/ et ouverture du fichier SQLite
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 export const db = new DatabaseSync(DB_PATH);
 
+// Activation du mode WAL (performances) et des clés étrangères, puis création des tables
 db.exec(`
   PRAGMA journal_mode = WAL;
   PRAGMA foreign_keys = ON;
@@ -66,6 +73,10 @@ db.exec(`
   );
 `);
 
+/**
+ * Insère les hôpitaux, stocks initiaux et donneurs de démonstration
+ * uniquement si les tables correspondantes sont vides.
+ */
 function seedDatabaseIfEmpty() {
   const { count: hospitalCount } = db
     .prepare('SELECT COUNT(*) AS count FROM hospitals')

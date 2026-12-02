@@ -1,3 +1,8 @@
+/**
+ * @file StockUpdateForm.jsx
+ * Formulaire d'ajustement manuel d'un stock sanguin (+ Ajouter / - Retirer)
+ * relié à la mutation GraphQL updateBloodStock.
+ */
 import { useEffect, useState } from 'react';
 import { PackagePlus, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { BLOOD_GROUP_OPTIONS, formatBloodGroup } from './bloodGroupUtils.js';

@@ -1,8 +1,14 @@
+/**
+ * @file apollo/client.js
+ * Configure le client Apollo : sépare automatiquement les requêtes HTTP (Queries/Mutations)
+ * des connexions WebSocket (Subscriptions) via splitLink et gère le cache normalisé.
+ */
 import { ApolloClient, HttpLink, InMemoryCache, split } from '@apollo/client';
 import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { createClient } from 'graphql-ws';
 
+// Détection dynamique de l'hôte (fonctionne en local sur localhost comme sur IP LAN entre 2 PC)
 const GRAPHQL_HOST =
   import.meta.env.VITE_API_HOST ||
   (typeof window !== 'undefined' && window.location.hostname) ||

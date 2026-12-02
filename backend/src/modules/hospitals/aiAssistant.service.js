@@ -1,3 +1,8 @@
+/**
+ * @file aiAssistant.service.js
+ * Orchestre l'assistant médical RAG : récupère le contexte documentaire et temps réel,
+ * interroge Gemini (si GEMINI_API_KEY est définie) ou bascule sur un résumé local déterministe.
+ */
 import { GraphQLError } from 'graphql';
 import { retrieveContext, normalizeText } from './ragRetriever.js';
 

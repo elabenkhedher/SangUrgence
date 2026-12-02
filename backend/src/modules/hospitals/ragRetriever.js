@@ -1,3 +1,8 @@
+/**
+ * @file ragRetriever.js
+ * Moteur de recherche documentaire (TF-IDF pondéré) et géospatiale (Haversine)
+ * fournissant les 3 fiches médicales les plus pertinentes et les données hospitalières en direct.
+ */
 import { ragKnowledgeBase } from './ragKnowledgeBase.js';
 import { hospitalService } from './hospital.service.js';
 

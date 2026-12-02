@@ -1,3 +1,8 @@
+/**
+ * @file donor.service.js
+ * Logique métier du module Donneurs : gestion SQLite des donneurs, calcul d'éligibilité
+ * médicale (délai légal de 56 jours), calcul de distance Haversine et enregistrement des dons.
+ */
 import crypto from 'node:crypto';
 import { GraphQLError } from 'graphql';
 import { db } from '../../shared/db.js';
@@ -409,6 +414,7 @@ export function recordDonation(donorId, hospitalId, units = 1) {
 
   const nowIso = new Date().toISOString();
 
+  // Transaction atomique : mettre à jour le dernier don et incrémenter le stock hôpital ensemble
   db.exec('BEGIN');
   try {
     updateDonorLastDonationStmt.run(nowIso, donorId);

@@ -1,7 +1,12 @@
+/**
+ * @file hospitals/resolvers.js
+ * Relie les opérations GraphQL du module Hôpitaux aux services hospitaliers et à l'assistant IA RAG.
+ */
 import { hospitalService } from './hospital.service.js';
 import { askHospitalAssistant } from './aiAssistant.service.js';
 
 export const hospitalResolvers = {
+  // Recalcule dynamiquement le statut critique d'un stock par rapport à son seuil
   BloodStock: {
     isCritical: (stock) => stock.unitsAvailable <= stock.criticalThreshold,
   },

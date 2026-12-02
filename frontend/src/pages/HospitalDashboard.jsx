@@ -1,3 +1,8 @@
+/**
+ * @file HospitalDashboard.jsx
+ * Page principale de l'Espace Hôpital : gestion des 28 hôpitaux tunisiens, alertes critiques
+ * nationales, ajustement des stocks sanguins, diffusion d'alertes et assistant IA RAG.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { gql } from '@apollo/client';
 import { useMutation, useQuery } from '@apollo/client/react';
@@ -98,6 +103,7 @@ export function HospitalDashboard() {
   const [toast, setToast] = useState(null);
   const toastTimeoutRef = useRef(null);
 
+  // Chargement des hôpitaux (filtré optionnellement par ville) et des stocks critiques nationaux
   const {
     data: hospitalsData,
     loading: hospitalsLoading,
@@ -113,6 +119,7 @@ export function HospitalDashboard() {
     refetch: refetchCritical,
   } = useQuery(GET_CRITICAL_STOCKS);
 
+  // Mutation de mise à jour des stocks avec rafraîchissement automatique des listes
   const [updateBloodStock, { loading: mutating }] = useMutation(
     UPDATE_BLOOD_STOCK,
     {

@@ -1,3 +1,8 @@
+/**
+ * @file EmergencyAlertForm.jsx
+ * Formulaire de diffusion d'une alerte d'urgence depuis l'Espace Hôpital :
+ * appelle la mutation createBloodAlert qui enregistre l'alerte et la publie sur WebSocket.
+ */
 import { useEffect, useState } from 'react';
 import { gql } from '@apollo/client';
 import { useMutation } from '@apollo/client/react';

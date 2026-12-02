@@ -1,3 +1,8 @@
+/**
+ * @file RegisterDonorForm.jsx
+ * Formulaire d'inscription d'un nouveau donneur (mutation registerDonor) avec pré-remplissage
+ * automatique des coordonnées GPS selon la ville choisie et date optionnelle du dernier don.
+ */
 import { useMemo, useState } from 'react';
 import { useMutation } from '@apollo/client/react';
 import {

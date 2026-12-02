@@ -1,6 +1,11 @@
+/**
+ * @file donors/resolvers.js
+ * Relie les champs GraphQL du module Donneurs aux fonctions métier de donor.service.js.
+ */
 import { donorService, evaluateDonorEligibility } from './donor.service.js';
 
 export const donorResolvers = {
+  // Champs calculés dynamiquement si absents de l'objet source
   Donor: {
     isEligible: (donor) =>
       typeof donor.isEligible === 'boolean'
@@ -11,6 +16,7 @@ export const donorResolvers = {
       evaluateDonorEligibility(donor.lastDonationDate).eligibilityReason,
   },
 
+  // Requêtes de lecture et de recherche géographique
   Query: {
     donors: (_, { bloodGroup, onlyEligible, city }) =>
       donorService.getDonors({ bloodGroup, onlyEligible, city }),
@@ -24,6 +30,7 @@ export const donorResolvers = {
       }),
   },
 
+  // Mutations d'écriture dans SQLite (avec crédit du stock hôpital lors d'un don)
   Mutation: {
     registerDonor: (_, { input }) => donorService.registerDonor(input),
     updateDonorAvailability: (_, { donorId, isAvailable }) =>

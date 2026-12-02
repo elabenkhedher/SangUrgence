@@ -1,3 +1,8 @@
+/**
+ * @file CriticalAlertsBanner.jsx
+ * Bandeau supérieur de l'Espace Hôpital listant les stocks critiques nationaux
+ * et permettant de focaliser en un clic l'hôpital et le groupe sanguin concernés.
+ */
 import { useState } from 'react';
 import {
   AlertTriangle,

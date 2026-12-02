@@ -1,3 +1,8 @@
+/**
+ * @file DonorPortal.jsx
+ * Page principale de l'Espace Donneur : affiche le flux temps réel des alertes,
+ * l'annuaire des donneurs filtrable avec leur éligibilité (56 j) et les formulaires de don/inscription.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApolloClient, useMutation, useQuery } from '@apollo/client/react';
 import {
@@ -71,6 +76,7 @@ export function DonorPortal() {
     return vars;
   }, [bloodGroupFilter, onlyEligibleOnly, cityFilter]);
 
+  // Requête principale des donneurs (filtrage côté serveur + revalidation réseau)
   const {
     data: donorsData,
     loading: donorsLoading,
@@ -81,6 +87,7 @@ export function DonorPortal() {
     fetchPolicy: 'cache-and-network',
   });
 
+  // Liste des hôpitaux pour les filtres par ville et le formulaire d'enregistrement de don
   const { data: hospitalsData } = useQuery(GET_HOSPITALS_FOR_DONOR);
 
   const [updateDonorAvailability] = useMutation(UPDATE_DONOR_AVAILABILITY);

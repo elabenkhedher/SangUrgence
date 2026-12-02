@@ -1,3 +1,8 @@
+/**
+ * @file StockCard.jsx
+ * Carte représentant le stock d'un groupe sanguin dans un hôpital : niveau disponible,
+ * seuil critique, statut CRITIQUE/Normal, boutons rapides -1/+1 et préparation d'alerte.
+ */
 import {
   Droplet,
   Plus,

@@ -1,3 +1,8 @@
+/**
+ * @file schema.js
+ * Assemble le schéma GraphQL exécutable en fusionnant le schéma de base
+ * et les trois modules métiers indépendants (hospitals, donors, alerts).
+ */
 import { mergeTypeDefs, mergeResolvers } from '@graphql-tools/merge';
 import { makeExecutableSchema } from '@graphql-tools/schema';
 
@@ -27,9 +32,11 @@ const resolversArray = [
   alertResolvers,
 ];
 
+// Fusion des définitions de types SDL et des résolveurs de tous les modules
 export const typeDefs = mergeTypeDefs(typeDefsArray);
 export const resolvers = mergeResolvers(resolversArray);
 
+// Création du schéma exécutable final utilisé par Apollo Server et graphql-ws
 export const schema = makeExecutableSchema({
   typeDefs,
   resolvers,

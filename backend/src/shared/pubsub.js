@@ -1,3 +1,7 @@
+/**
+ * @file pubsub.js
+ * Exporte le bus d'événements PubSub partagé entre les mutations et les subscriptions WebSocket.
+ */
 import { PubSub } from 'graphql-subscriptions';
 
 /**

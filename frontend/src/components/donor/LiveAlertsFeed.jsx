@@ -1,3 +1,8 @@
+/**
+ * @file LiveAlertsFeed.jsx
+ * Affiche les alertes d'urgence depuis SQLite et écoute les nouvelles alertes en temps réel
+ * via useSubscription (WebSocket), avec effet clignotant (7 s), sirène Web Audio et filtres.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useSubscription } from '@apollo/client/react';
 import {

@@ -1,3 +1,9 @@
+/**
+ * @file server.js
+ * Point d'entrée principal du serveur backend SangUrgence.
+ * Initialise Express, Apollo Server v4 (HTTP POST /graphql) et graphql-ws (WebSockets /graphql)
+ * sur le même serveur HTTP afin de supporter Queries, Mutations et Subscriptions temps réel.
+ */
 import http from 'node:http';
 import express from 'express';
 import cors from 'cors';
@@ -50,8 +56,10 @@ async function startServer() {
     ],
   });
 
+  // Démarrer Apollo Server avant de brancher le middleware Express
   await server.start();
 
+  // Point d'entrée unique HTTP GraphQL (Queries & Mutations)
   app.use(
     '/graphql',
     cors(),
@@ -61,6 +69,7 @@ async function startServer() {
     })
   );
 
+  // Endpoint REST de vérification de santé du serveur
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok', service: 'blood-donation-graphql-backend' });
   });

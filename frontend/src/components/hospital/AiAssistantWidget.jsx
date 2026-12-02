@@ -1,3 +1,8 @@
+/**
+ * @file AiAssistantWidget.jsx
+ * Fenêtre modale de l'assistant médical IA (RAG) permettant de poser des questions
+ * contextualisées sur les stocks de l'hôpital sélectionné et les protocoles CNTS.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { gql } from '@apollo/client';
 import { useLazyQuery } from '@apollo/client/react';

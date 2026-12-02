@@ -1,3 +1,8 @@
+/**
+ * @file App.jsx
+ * Composant racine de l'interface : affiche la barre de navigation principale
+ * et bascule entre l'Espace Hôpital et l'Espace Donneur.
+ */
 import { useState } from 'react';
 import { HeartPulse, Hospital, Users } from 'lucide-react';
 import { HospitalDashboard } from './pages/HospitalDashboard.jsx';
