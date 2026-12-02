@@ -408,4 +408,115 @@ export const donors = [
     lastDonationDate: daysAgoIso(84), // Éligible (> 56 jours)
     isAvailable: true,
   },
+  // === DONNEURS SUPPLÉMENTAIRES DE TEST (TOUS ÉLIGIBLES & DISPONIBLES) ===
+  {
+    id: 'donor-8',
+    fullName: 'Ines Chaabane',
+    bloodGroup: 'O_NEG',
+    city: 'Tunis',
+    phone: '+216 23 415 890',
+    email: 'ines.chaabane@example.tn',
+    coordinates: { lat: 36.8042, lng: 10.1711 },
+    lastDonationDate: daysAgoIso(120), // Éligible (> 56 jours)
+    isAvailable: true,
+  },
+  {
+    id: 'donor-9',
+    fullName: 'Sami Mejri',
+    bloodGroup: 'O_NEG',
+    city: 'Tunis',
+    phone: '+216 52 741 306',
+    email: 'sami.mejri@example.tn',
+    coordinates: { lat: 36.7952, lng: 10.1605 },
+    lastDonationDate: null, // Primo-donneur : éligible immédiatement
+    isAvailable: true,
+  },
+  {
+    id: 'donor-10',
+    fullName: 'Meriem Jebali',
+    bloodGroup: 'AB_NEG',
+    city: 'Ariana',
+    phone: '+216 94 218 530',
+    email: 'meriem.jebali@example.tn',
+    coordinates: { lat: 36.8588, lng: 10.1912 },
+    lastDonationDate: daysAgoIso(95), // Éligible (> 56 jours)
+    isAvailable: true,
+  },
+  {
+    id: 'donor-11',
+    fullName: 'Youssef Ayari',
+    bloodGroup: 'A_POS',
+    city: 'Tunis',
+    phone: '+216 26 609 411',
+    email: 'youssef.ayari@example.tn',
+    coordinates: { lat: 36.8125, lng: 10.1538 },
+    lastDonationDate: daysAgoIso(80), // Éligible (> 56 jours)
+    isAvailable: true,
+  },
+  {
+    id: 'donor-12',
+    fullName: 'Rania Kammoun',
+    bloodGroup: 'B_POS',
+    city: 'Ben Arous',
+    phone: '+216 58 132 774',
+    email: 'rania.kammoun@example.tn',
+    coordinates: { lat: 36.7545, lng: 10.2202 },
+    lastDonationDate: null, // Primo-donneur : éligible immédiatement
+    isAvailable: true,
+  },
+  {
+    id: 'donor-13',
+    fullName: 'Hatem Zbidi',
+    bloodGroup: 'AB_POS',
+    city: 'Tunis',
+    phone: '+216 92 845 109',
+    email: 'hatem.zbidi@example.tn',
+    coordinates: { lat: 36.798, lng: 10.178 },
+    lastDonationDate: daysAgoIso(160), // Éligible (> 56 jours)
+    isAvailable: true,
+  },
+  {
+    id: 'donor-14',
+    fullName: 'Chaima Dridi',
+    bloodGroup: 'B_NEG',
+    city: 'Kairouan',
+    phone: '+216 27 334 620',
+    email: 'chaima.dridi@example.tn',
+    coordinates: { lat: 35.6752, lng: 10.1005 },
+    lastDonationDate: daysAgoIso(105), // Éligible (> 56 jours)
+    isAvailable: true,
+  },
+  {
+    id: 'donor-15',
+    fullName: 'Bilel Sassi',
+    bloodGroup: 'O_NEG',
+    city: 'Jendouba',
+    phone: '+216 51 908 214',
+    email: 'bilel.sassi@example.tn',
+    coordinates: { lat: 36.5034, lng: 8.7825 },
+    lastDonationDate: daysAgoIso(70), // Éligible (> 56 jours)
+    isAvailable: true,
+  },
+  {
+    id: 'donor-16',
+    fullName: 'Emna Belhaj',
+    bloodGroup: 'O_NEG',
+    city: 'Gafsa',
+    phone: '+216 25 480 993',
+    email: 'emna.belhaj@example.tn',
+    coordinates: { lat: 34.4281, lng: 8.7875 },
+    lastDonationDate: null, // Primo-donneur : éligible immédiatement
+    isAvailable: true,
+  },
+  {
+    id: 'donor-17',
+    fullName: 'Tarek Maalej',
+    bloodGroup: 'O_POS',
+    city: 'Sfax',
+    phone: '+216 97 712 458',
+    email: 'tarek.maalej@example.tn',
+    coordinates: { lat: 34.7445, lng: 10.758 },
+    lastDonationDate: daysAgoIso(88), // Éligible (> 56 jours)
+    isAvailable: true,
+  },
 ];
